@@ -60,6 +60,10 @@ class AppFlowTest extends TestCase
         $this->get('/checkout')->assertRedirect('/login');
         $this->get('/login')->assertOk();
         $this->get('/register')->assertOk();
+
+        // Midtrans Test Notification URL dummy payload returns 200 OK; invalid signature for real order returns 403
+        $this->postJson('/midtrans/notification', ['order_id' => 'payment_notif_test_G123_abc'])->assertOk();
+        $this->postJson('/midtrans/notification', ['order_id' => 'BDR-FAKE', 'signature_key' => 'wrong'])->assertForbidden();
     }
 }
 
