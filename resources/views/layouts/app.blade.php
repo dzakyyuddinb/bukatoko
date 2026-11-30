@@ -59,6 +59,17 @@
                     </button>
                 </form>
             </div>
+        @else
+            <div class="flex items-center gap-2">
+                <a href="{{ route('cart') }}" class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-50" aria-label="Keranjang">
+                    <x-icon name="cart" class="h-6 w-6" />
+                    @if ($cartCount)
+                        <span class="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white">{{ $cartCount }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('login') }}" class="btn-outline btn-sm">Masuk</a>
+                <a href="{{ route('register') }}" class="btn-primary btn-sm">Daftar</a>
+            </div>
         @endauth
     </div>
 </header>

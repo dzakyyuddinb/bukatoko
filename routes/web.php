@@ -10,6 +10,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/midtrans/notification', [MidtransController::class, 'notification']);
 
+Route::get('/', [CatalogController::class, 'index'])->name('home');
+
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart');
+Route::post('/keranjang', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/keranjang/{id}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/keranjang/{id}', [CartController::class, 'remove'])->name('cart.remove');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -19,13 +26,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
-    Route::get('/', [CatalogController::class, 'index'])->name('home');
-
-    Route::get('/keranjang', [CartController::class, 'index'])->name('cart');
-    Route::post('/keranjang', [CartController::class, 'add'])->name('cart.add');
-    Route::patch('/keranjang/{id}', [CartController::class, 'update'])->name('cart.update');
-    Route::delete('/keranjang/{id}', [CartController::class, 'remove'])->name('cart.remove');
 
     Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
     Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.store');

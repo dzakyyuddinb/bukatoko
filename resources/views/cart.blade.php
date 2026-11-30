@@ -43,7 +43,7 @@
     </div>
     <div class="mt-4 grid grid-cols-2 gap-3">
         <a href="{{ route('home') }}" class="btn-outline">Tambah lagi</a>
-        <a href="{{ route('checkout') }}" class="btn-accent">Checkout</a>
+        <a href="{{ route('checkout') }}" class="btn-accent">{{ auth()->check() ? 'Checkout' : 'Masuk untuk Checkout' }}</a>
     </div>
 @endif
 @endsection

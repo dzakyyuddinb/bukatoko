@@ -54,9 +54,12 @@ class AppFlowTest extends TestCase
 
     public function test_guest_pages(): void
     {
+        $this->seed(DatabaseSeeder::class);
+        $this->get('/')->assertOk()->assertSee('Print Dokumen')->assertSee('Le Minerale 15 L');
+        $this->get('/keranjang')->assertOk();
+        $this->get('/checkout')->assertRedirect('/login');
         $this->get('/login')->assertOk();
         $this->get('/register')->assertOk();
-        $this->get('/')->assertRedirect('/login');
     }
 }
 

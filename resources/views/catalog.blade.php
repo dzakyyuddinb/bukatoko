@@ -3,7 +3,13 @@
 @section('content')
 <div class="mb-4">
     <h1 class="text-xl font-bold text-slate-900">
-        {{ auth()->user()->isAdmin() ? 'Kasir - buat pesanan' : 'Halo, '.auth()->user()->name }}
+        @if (auth()->user()?->isAdmin())
+            Kasir - buat pesanan
+        @elseif (auth()->check())
+            Halo, {{ auth()->user()->name }}
+        @else
+            Layanan BDR SYSTEM
+        @endif
     </h1>
     <p class="text-sm text-slate-500">Pilih layanan, lalu tambahkan ke keranjang.</p>
 </div>
