@@ -45,8 +45,6 @@ if (! is_file($flagFile) && (getenv('DB_HOST') || getenv('DB_DATABASE') || geten
     define('LARAVEL_START', microtime(true));
     require_once $basePath.'/vendor/autoload.php';
     $app = require $basePath.'/bootstrap/app.php';
-    // Hindari pembacaan /app/composer.json yang tidak dipaketkan ke WASI
-    Closure::bind(fn () => $this->namespace = 'App\\', $app, Illuminate\Foundation\Application::class)();
     $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
     $kernel->bootstrap();
 
