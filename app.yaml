@@ -1,0 +1,14 @@
+kind: wasmer.io/App.v0
+name: bukatoko
+package: .
+
+env:
+  APP_NAME: "BDR SYSTEM"
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  LOG_CHANNEL: "stderr"
+  DB_CONNECTION: "mysql"
+  SESSION_DRIVER: "cookie"
+  CACHE_STORE: "array"
+  QUEUE_CONNECTION: "sync"
+  MIDTRANS_IS_PRODUCTION: "false"
