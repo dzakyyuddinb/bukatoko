@@ -1,4 +1,5 @@
 kind: wasmer.io/App.v0
+owner: dzakyyuddinb
 name: bukatoko
 package: .
 
@@ -6,9 +7,19 @@ env:
   APP_NAME: "BDR SYSTEM"
   APP_ENV: "production"
   APP_DEBUG: "false"
+  APP_URL: "https://bukatoko.wasmer.app"
   LOG_CHANNEL: "stderr"
   DB_CONNECTION: "mysql"
-  SESSION_DRIVER: "cookie"
-  CACHE_STORE: "array"
+  SESSION_DRIVER: "database"
+  CACHE_STORE: "database"
   QUEUE_CONNECTION: "sync"
   MIDTRANS_IS_PRODUCTION: "false"
+
+capabilities:
+  database:
+    engine: mysql
+
+volumes:
+  - name: storage
+    mount: /app/storage
+app_id: da_KN4IZtyUVVZz

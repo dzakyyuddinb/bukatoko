@@ -1,8 +1,15 @@
 [dependencies]
-"php/php" = "=8.3.4"
+"php/php" = "^8.3"
 
 [fs]
-"/app/" = "."
+"/app/app" = "app"
+"/app/bootstrap" = "bootstrap"
+"/app/config" = "config"
+"/app/database" = "database"
+"/app/public" = "public"
+"/app/resources" = "resources"
+"/app/routes" = "routes"
+"/app/vendor" = "vendor"
 
 [[command]]
 name = "run"
@@ -10,4 +17,12 @@ module = "php/php:php"
 runner = "wasi"
 
 [command.annotations.wasi]
-main-args = ["-t", "/app/public", "-S", "localhost:8080"]
+main-args = [
+  "-d", "variables_order=EGPCS",
+  "-d", "memory_limit=256M",
+  "-d", "upload_max_filesize=4M",
+  "-d", "post_max_size=8M",
+  "-t", "/app/public",
+  "-S", "0.0.0.0:8080",
+  "/app/bootstrap/wasmer-router.php"
+]
