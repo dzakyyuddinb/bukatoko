@@ -82,7 +82,7 @@ class OrderController extends Controller
     {
         abort_unless($order->user_id === $request->user()->id, 404);
 
-        return view('orders.show', ['order' => $order->load('items', 'payment')]);
+        return view('orders.show', ['order' => $order->load('items', 'payment', 'rideTrack')]);
     }
 
     /** Dipakai customer maupun admin untuk membuka Snap QRIS. */

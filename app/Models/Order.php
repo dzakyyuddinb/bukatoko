@@ -44,6 +44,11 @@ class Order extends Model
         return $this->hasOne(Payment::class);
     }
 
+    public function rideTrack(): HasOne
+    {
+        return $this->hasOne(RideTrack::class);
+    }
+
     public function statusLabel(): string
     {
         return self::STATUS_LABELS[$this->status] ?? $this->status;

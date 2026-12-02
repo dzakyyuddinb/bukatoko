@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\ArgoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
@@ -57,5 +58,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/pesanan', [AdminController::class, 'orders'])->name('orders');
         Route::get('/pesanan/{order:order_code}', [AdminController::class, 'orderShow'])->name('orders.show');
         Route::patch('/pesanan/{order:order_code}', [AdminController::class, 'orderUpdate'])->name('orders.update');
+
+        Route::get('/argo', [ArgoController::class, 'index'])->name('argo');
+        Route::post('/argo/complete', [ArgoController::class, 'complete'])->name('argo.complete');
     });
 });

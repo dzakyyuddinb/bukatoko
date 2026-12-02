@@ -176,7 +176,7 @@ class AdminController extends Controller
 
     public function orderShow(Order $order)
     {
-        return view('admin.order-show', ['order' => $order->load('items', 'user', 'creator', 'payment')]);
+        return view('admin.order-show', ['order' => $order->load('items', 'user', 'creator', 'payment', 'rideTrack')]);
     }
 
     public function orderUpdate(Request $request, Order $order)

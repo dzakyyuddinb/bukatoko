@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="min-h-screen bg-white font-sans text-slate-800 antialiased">
 @php
@@ -16,6 +17,7 @@
     $nav = $isAdmin
         ? [
             ['admin.dashboard', 'Dashboard', 'chart', 'admin.dashboard'],
+            ['admin.argo', 'Argo', 'map-pin', 'admin.argo*'],
             ['admin.orders', 'Pesanan', 'receipt', 'admin.orders*'],
             ['admin.services', 'Layanan', 'tag', 'admin.services*'],
             ['admin.categories', 'Kategori', 'squares', 'admin.categories*'],
@@ -92,8 +94,8 @@
         <div class="mx-auto grid max-w-md" style="grid-template-columns: repeat({{ count($nav) }}, minmax(0, 1fr))">
             @foreach ($nav as [$route, $label, $icon, $pattern])
                 <a href="{{ route($route) }}"
-                   class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium {{ request()->routeIs($pattern) ? 'text-brand-600' : 'text-slate-500' }}">
-                    <x-icon :name="$icon" class="h-6 w-6" /> {{ $label }}
+                   class="flex flex-col items-center gap-0.5 py-2 {{ count($nav) > 5 ? 'text-[10px]' : 'text-[11px]' }} font-medium {{ request()->routeIs($pattern) ? 'text-brand-600' : 'text-slate-500' }}">
+                    <x-icon :name="$icon" class="{{ count($nav) > 5 ? 'h-5 w-5' : 'h-6 w-6' }}" /> {{ $label }}
                 </a>
             @endforeach
         </div>
@@ -104,6 +106,9 @@
 document.addEventListener('keydown', e => { if (e.target.matches('[data-int]') && ['.', ',', 'e', 'E', '-', '+'].includes(e.key)) e.preventDefault(); });
 document.addEventListener('input', e => { if (e.target.matches('[data-int]')) e.target.value = e.target.value.replace(/\D/g, ''); });
 </script>
+@if (session('argo_clear'))
+<script>try { localStorage.removeItem('bdr_argo_v1'); } catch {}</script>
+@endif
 @stack('scripts')
 </body>
 </html>

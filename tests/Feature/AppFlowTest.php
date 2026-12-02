@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
+use App\Models\RideTrack;
 use App\Models\ServicePrice;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -64,6 +66,78 @@ class AppFlowTest extends TestCase
         // Midtrans Test Notification URL dummy payload returns 200 OK; invalid signature for real order returns 403
         $this->postJson('/midtrans/notification', ['order_id' => 'payment_notif_test_G123_abc'])->assertOk();
         $this->postJson('/midtrans/notification', ['order_id' => 'BDR-FAKE', 'signature_key' => 'wrong'])->assertForbidden();
+    }
+
+    public function test_admin_argo_gps_tracking_and_decimal_pricing(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $customer = User::factory()->create(['role' => 'customer', 'phone' => '0812']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $trip = ServicePrice::where('calc_type', 'trip_km')->first();
+        $car = ServicePrice::where('price', 1700)->first();
+
+        $this->actingAs($customer)->get('/admin/argo')->assertForbidden();
+        $this->actingAs($admin)->get('/admin/argo')->assertOk()->assertSee('Argo Antar Jemput')->assertSee('Antar Jemput Mobil');
+
+        // ~4.45 km route (0.04 degree latitude ~ 4.448 km)
+        $points = [
+            [-6.200000, 106.800000, 1700000000],
+            [-6.220000, 106.800000, 1700000300],
+            [-6.240000, 106.800000, 1700000600],
+        ];
+        $expectedKm = RideTrack::computeDistanceKm($points);
+        $this->assertEquals(4.45, $expectedKm);
+
+        // Exact decimal calculation: 6000 + (4.45 - 3) * 1500 = 8175
+        $this->assertSame(8175, $trip->calculate($expectedKm));
+        // Car: 4.45 * 1700 = 7565
+        $this->assertSame(7565, $car->calculate($expectedKm));
+
+        // Empty route points rejected
+        $this->actingAs($admin)->post('/admin/argo/complete', [
+            'service_price_id' => $trip->id,
+            'customer_mode' => 'existing',
+            'customer_id' => $customer->id,
+            'duration_seconds' => 600,
+            'route_points' => '[]',
+        ])->assertSessionHasErrors('route_points');
+
+        // Complete Argo trip with new customer (action=save)
+        $res = $this->actingAs($admin)->post('/admin/argo/complete', [
+            'service_price_id' => $trip->id,
+            'customer_mode' => 'new',
+            'new_name' => 'Penumpang Argo',
+            'new_phone' => '08567890123',
+            'pickup_address' => 'Rumah',
+            'destination_address' => 'Stasiun',
+            'notes' => 'Bawa barang',
+            'started_at' => now()->subMinutes(10)->toIso8601String(),
+            'duration_seconds' => 600,
+            'route_points' => json_encode($points),
+            'action' => 'save',
+        ]);
+
+        $order = Order::latest()->first();
+        $this->assertNotNull($order);
+        $res->assertRedirect(route('admin.orders.show', $order));
+        $this->assertSame(8175, $order->total);
+        $this->assertDatabaseHas('ride_tracks', [
+            'order_id' => $order->id,
+            'distance_km' => 4.45,
+            'duration_seconds' => 600,
+            'status' => 'completed',
+        ]);
+
+        // Both admin and customer see the recorded Argo route map and decimal km
+        $this->actingAs($admin)->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertSee('Rekaman Rute Argo')
+            ->assertSee('4,45 km');
+
+        $this->actingAs($order->user)->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertSee('Rekaman Rute Argo')
+            ->assertSee('4,45 km');
     }
 }
 

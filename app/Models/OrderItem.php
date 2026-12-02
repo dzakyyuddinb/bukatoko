@@ -18,4 +18,13 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Order::class);
     }
+
+    public function formattedQty(): string
+    {
+        $q = (float) $this->qty;
+
+        return abs($q - round($q)) < 0.0001
+            ? (string) (int) round($q)
+            : rtrim(rtrim(number_format($q, 2, ',', '.'), '0'), ',');
+    }
 }

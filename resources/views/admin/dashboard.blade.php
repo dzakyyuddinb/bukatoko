@@ -1,9 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Dashboard Admin')
 @section('content')
-<div class="mb-4 flex items-center justify-between">
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-xl font-bold text-slate-900">Dashboard</h1>
-    <a href="{{ route('home') }}" class="btn-accent btn-sm"><x-icon name="plus" class="h-4 w-4" /> Buat pesanan</a>
+    <div class="flex items-center gap-2">
+        <a href="{{ route('admin.argo') }}" class="btn-primary btn-sm"><x-icon name="map-pin" class="h-4 w-4" /> Argo GPS</a>
+        <a href="{{ route('home') }}" class="btn-accent btn-sm"><x-icon name="plus" class="h-4 w-4" /> Buat pesanan</a>
+    </div>
 </div>
 
 <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
