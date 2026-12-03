@@ -57,9 +57,10 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/pesanan', [AdminController::class, 'orders'])->name('orders');
         Route::get('/pesanan/{order:order_code}', [AdminController::class, 'orderShow'])->name('orders.show');
-        Route::patch('/pesanan/{order:order_code}', [AdminController::class, 'orderUpdate'])->name('orders.update');
 
         Route::get('/argo', [ArgoController::class, 'index'])->name('argo');
+        Route::post('/argo/mulai', [ArgoController::class, 'start'])->name('argo.start');
+        Route::get('/argo/rekam', [ArgoController::class, 'record'])->name('argo.record');
         Route::post('/argo/complete', [ArgoController::class, 'complete'])->name('argo.complete');
     });
 });

@@ -107,7 +107,7 @@ document.addEventListener('keydown', e => { if (e.target.matches('[data-int]') &
 document.addEventListener('input', e => { if (e.target.matches('[data-int]')) e.target.value = e.target.value.replace(/\D/g, ''); });
 </script>
 @if (session('argo_clear'))
-<script>try { localStorage.removeItem('bdr_argo_v1'); } catch {}</script>
+<script>try { localStorage.removeItem('bdr_argo_v1'); localStorage.removeItem('bdr_argo_v2'); } catch {}</script>
 @endif
 @stack('scripts')
 </body>

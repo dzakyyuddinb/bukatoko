@@ -57,7 +57,9 @@ class AppFlowTest extends TestCase
     public function test_guest_pages(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $this->get('/')->assertOk()->assertSee('Print Dokumen')->assertSee('Le Minerale 15 L');
+        $this->get('/')->assertOk()->assertSee('Print')->assertSee('Antar Jemput')->assertSee('Air Minum');
+        $this->get('/?kategori=antar-jemput')->assertOk()->assertSee('Antar Jemput Mobil')->assertSee('Antar Jemput Motor');
+        $this->assertSame(1, ServicePrice::whereHas('service', fn ($q) => $q->where('name', 'Antar Jemput Motor'))->count());
         $this->get('/keranjang')->assertOk();
         $this->get('/checkout')->assertRedirect('/login');
         $this->get('/login')->assertOk();
@@ -78,6 +80,7 @@ class AppFlowTest extends TestCase
 
         $this->actingAs($customer)->get('/admin/argo')->assertForbidden();
         $this->actingAs($admin)->get('/admin/argo')->assertOk()->assertSee('Argo Antar Jemput')->assertSee('Antar Jemput Mobil');
+        $this->actingAs($admin)->get('/admin/argo/rekam')->assertRedirect(route('admin.argo'));
 
         // ~4.45 km route (0.04 degree latitude ~ 4.448 km)
         $points = [
@@ -93,17 +96,8 @@ class AppFlowTest extends TestCase
         // Car: 4.45 * 1700 = 7565
         $this->assertSame(7565, $car->calculate($expectedKm));
 
-        // Empty route points rejected
-        $this->actingAs($admin)->post('/admin/argo/complete', [
-            'service_price_id' => $trip->id,
-            'customer_mode' => 'existing',
-            'customer_id' => $customer->id,
-            'duration_seconds' => 600,
-            'route_points' => '[]',
-        ])->assertSessionHasErrors('route_points');
-
-        // Complete Argo trip with new customer (action=save)
-        $res = $this->actingAs($admin)->post('/admin/argo/complete', [
+        // Step 1: start Argo (vehicle, tariff, customer chosen on previous page)
+        $this->actingAs($admin)->post('/admin/argo/mulai', [
             'service_price_id' => $trip->id,
             'customer_mode' => 'new',
             'new_name' => 'Penumpang Argo',
@@ -111,6 +105,22 @@ class AppFlowTest extends TestCase
             'pickup_address' => 'Rumah',
             'destination_address' => 'Stasiun',
             'notes' => 'Bawa barang',
+        ])->assertRedirect(route('admin.argo.record'));
+
+        // Step 2: fullscreen map recorder with slide-to-finish
+        $this->actingAs($admin)->get('/admin/argo/rekam')
+            ->assertOk()
+            ->assertSee('Geser untuk Selesai')
+            ->assertSee('Penumpang Argo');
+
+        // Empty route points rejected
+        $this->actingAs($admin)->post('/admin/argo/complete', [
+            'duration_seconds' => 600,
+            'route_points' => '[]',
+        ])->assertSessionHasErrors('route_points');
+
+        // Complete Argo trip using session setup (action=save)
+        $res = $this->actingAs($admin)->post('/admin/argo/complete', [
             'started_at' => now()->subMinutes(10)->toIso8601String(),
             'duration_seconds' => 600,
             'route_points' => json_encode($points),
@@ -128,9 +138,19 @@ class AppFlowTest extends TestCase
             'status' => 'completed',
         ]);
 
+        // Admin manual status update is removed
+        $this->actingAs($admin)->patch('/admin/pesanan/'.$order->order_code, ['status' => 'done'])->assertStatus(405);
+
+        // Argo history is on Admin Orders page
+        $this->actingAs($admin)->get('/admin/pesanan?argo=1')
+            ->assertOk()
+            ->assertSee($order->order_code)
+            ->assertSee('4,45 km');
+
         // Both admin and customer see the recorded Argo route map and decimal km
         $this->actingAs($admin)->get(route('admin.orders.show', $order))
             ->assertOk()
+            ->assertDontSee('Ubah status pesanan')
             ->assertSee('Rekaman Rute Argo')
             ->assertSee('4,45 km');
 

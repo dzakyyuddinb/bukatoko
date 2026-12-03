@@ -24,18 +24,64 @@ class ArgoController extends Controller
             ->get();
 
         $customers = User::where('role', 'customer')->orderBy('name')->get();
+        $activeSetup = session('argo_setup');
 
-        $recentTracks = RideTrack::with(['order.user', 'servicePrice.service'])
-            ->whereNotNull('order_id')
-            ->latest()
-            ->take(8)
-            ->get();
+        return view('admin.argo', compact('prices', 'customers', 'activeSetup'));
+    }
 
-        return view('admin.argo', compact('prices', 'customers', 'recentTracks'));
+    public function start(Request $request)
+    {
+        $data = $request->validate([
+            'service_price_id' => 'required|exists:service_prices,id',
+            'customer_mode' => 'required|in:existing,new',
+            'customer_id' => 'required_if:customer_mode,existing|nullable|exists:users,id',
+            'new_name' => 'required_if:customer_mode,new|nullable|string|max:255',
+            'new_phone' => 'required_if:customer_mode,new|nullable|string|max:20',
+            'pickup_address' => 'nullable|string|max:500',
+            'destination_address' => 'nullable|string|max:500',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $price = ServicePrice::with('service')->findOrFail($data['service_price_id']);
+        abort_unless($price->is_active && $price->service->is_active, 404);
+
+        if ($data['customer_mode'] === 'existing') {
+            User::where('role', 'customer')->findOrFail($data['customer_id']);
+        }
+
+        session(['argo_setup' => $data]);
+        session()->flash('argo_fresh', true);
+
+        return redirect()->route('admin.argo.record');
+    }
+
+    public function record()
+    {
+        $setup = session('argo_setup');
+        if (! is_array($setup) || empty($setup['service_price_id'])) {
+            return redirect()->route('admin.argo')->with('error', 'Pilih kendaraan, tarif, dan pelanggan terlebih dahulu.');
+        }
+
+        $price = ServicePrice::with('service')->find($setup['service_price_id']);
+        if (! $price || ! $price->is_active || ! $price->service->is_active) {
+            session()->forget('argo_setup');
+
+            return redirect()->route('admin.argo')->with('error', 'Tarif layanan sudah tidak aktif.');
+        }
+
+        $customerName = $setup['customer_mode'] === 'existing'
+            ? (User::where('role', 'customer')->find($setup['customer_id'])?->name ?? 'Customer')
+            : ($setup['new_name'] ?? 'Pelanggan baru');
+
+        return view('admin.argo-record', compact('setup', 'price', 'customerName'));
     }
 
     public function complete(Request $request)
     {
+        $setup = session('argo_setup', []);
+        $merged = array_merge($setup, array_filter($request->all(), fn ($v) => $v !== null && $v !== ''));
+        $request->merge($merged);
+
         $data = $request->validate([
             'service_price_id' => 'required|exists:service_prices,id',
             'customer_mode' => 'required|in:existing,new',
@@ -73,7 +119,7 @@ class ArgoController extends Controller
         }
 
         if (count($points) === 0) {
-            return back()->withErrors(['route_points' => 'Belum ada titik GPS yang terekam. Pastikan izin lokasi aktif dan tekan Mulai Argo.'])->withInput();
+            return back()->withErrors(['route_points' => 'Belum ada titik GPS yang terekam. Pastikan izin lokasi aktif.'])->withInput();
         }
 
         // Batasi jumlah titik tersimpan agar JSON tetap ringan
@@ -154,6 +200,7 @@ class ArgoController extends Controller
             return $order;
         });
 
+        session()->forget('argo_setup');
         session()->flash('argo_clear', true);
 
         if (($data['action'] ?? 'pay') === 'pay') {

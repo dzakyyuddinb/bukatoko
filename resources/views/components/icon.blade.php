@@ -21,6 +21,9 @@
         'pause' => 'M15.75 5.25v13.5m-7.5-13.5v13.5',
         'locate' => 'M12 2.25v2.25m0 15v2.25M2.25 12h2.25m15 0h2.25M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z',
         'refresh' => 'M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99',
+        'chevron-right' => 'm8.25 4.5 7.5 7.5-7.5 7.5',
+        'arrow-left' => 'M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18',
+        'arrow-right' => 'M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3',
     ];
 @endphp
 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true" {{ $attributes->merge(['class' => $class]) }}>

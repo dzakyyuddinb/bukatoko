@@ -167,7 +167,8 @@ class AdminController extends Controller
     // ---------- Pesanan ----------
     public function orders(Request $request)
     {
-        $orders = Order::with('user')
+        $orders = Order::with(['user', 'rideTrack'])
+            ->when($request->boolean('argo'), fn ($q) => $q->whereHas('rideTrack'))
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
             ->latest()->paginate(15)->withQueryString();
 
@@ -177,13 +178,5 @@ class AdminController extends Controller
     public function orderShow(Order $order)
     {
         return view('admin.order-show', ['order' => $order->load('items', 'user', 'creator', 'payment', 'rideTrack')]);
-    }
-
-    public function orderUpdate(Request $request, Order $order)
-    {
-        $data = $request->validate(['status' => ['required', Rule::in(Order::STATUSES)]]);
-        $order->update($data);
-
-        return back()->with('success', 'Status pesanan diperbarui.');
     }
 }

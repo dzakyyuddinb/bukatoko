@@ -11,15 +11,4 @@
 </div>
 
 @include('partials.order-detail')
-
-<form method="POST" action="{{ route('admin.orders.update', $order) }}" class="card mt-4 space-y-3">
-    @csrf @method('PATCH')
-    <label class="label">Ubah status pesanan</label>
-    <select name="status" class="input">
-        @foreach (\App\Models\Order::STATUS_LABELS as $k => $l)
-            <option value="{{ $k }}" @selected($order->status === $k)>{{ $l }}</option>
-        @endforeach
-    </select>
-    <button class="btn-primary w-full">Simpan status</button>
-</form>
 @endsection

@@ -29,9 +29,8 @@ class DatabaseSeeder extends Seeder
         $s = $ride->services()->create([
             'name' => 'Antar Jemput Motor', 'description' => 'Antar jemput atau grab-in memakai motor.', 'requires_address' => true,
         ]);
-        $s->prices()->createMany([
-            ['label' => 'Tarif trip', 'calc_type' => 'trip_km', 'price' => 6000, 'unit' => 'km', 'free_km' => 3, 'extra_price' => 1500],
-            ['label' => 'Per kilometer', 'price' => 1500, 'unit' => 'km'],
+        $s->prices()->create([
+            'label' => 'Tarif trip', 'calc_type' => 'trip_km', 'price' => 6000, 'unit' => 'km', 'free_km' => 3, 'extra_price' => 1500,
         ]);
 
         $s = $water->services()->create(['name' => 'Le Minerale 15 L', 'description' => 'Air mineral galon 15 liter.']);
