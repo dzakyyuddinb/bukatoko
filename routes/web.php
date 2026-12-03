@@ -18,6 +18,14 @@ Route::post('/keranjang', [CartController::class, 'add'])->name('cart.add');
 Route::patch('/keranjang/{id}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/keranjang/{id}', [CartController::class, 'remove'])->name('cart.remove');
 
+Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.store');
+
+Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+Route::get('/pesanan/{order:order_code}', [OrderController::class, 'show'])->name('orders.show');
+Route::get('/pesanan/{order:order_code}/bayar', [OrderController::class, 'pay'])->name('orders.pay');
+Route::post('/pesanan/{order:order_code}/cek', [OrderController::class, 'checkStatus'])->name('orders.check');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -27,14 +35,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
-    Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
-    Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.store');
-
-    Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/pesanan/{order:order_code}', [OrderController::class, 'show'])->name('orders.show');
-    Route::get('/pesanan/{order:order_code}/bayar', [OrderController::class, 'pay'])->name('orders.pay');
-    Route::post('/pesanan/{order:order_code}/cek', [OrderController::class, 'checkStatus'])->name('orders.check');
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');

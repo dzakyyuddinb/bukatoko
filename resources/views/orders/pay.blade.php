@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Pembayaran')
 @section('content')
-@php $back = auth()->user()->isAdmin() ? route('admin.orders.show', $order) : route('orders.show', $order); @endphp
+@php $back = auth()->user()?->isAdmin() ? route('admin.orders.show', $order) : route('orders.show', $order); @endphp
 <div class="mx-auto max-w-sm text-center">
     <x-icon name="qr" class="mx-auto h-12 w-12 text-brand-600" />
     <h1 class="mt-2 text-xl font-bold text-slate-900">Bayar dengan QRIS</h1>

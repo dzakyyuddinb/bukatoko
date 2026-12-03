@@ -37,42 +37,33 @@
             <span>BDR <span class="text-accent-500">SYSTEM</span></span>
         </a>
 
-        @auth
-            <nav class="hidden items-center gap-1 md:flex">
-                @foreach ($nav as [$route, $label, $icon, $pattern])
-                    <a href="{{ route($route) }}"
-                       class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs($pattern) ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50' }}">
-                        <x-icon :name="$icon" class="h-4 w-4" /> {{ $label }}
-                    </a>
-                @endforeach
-            </nav>
-
-            <div class="flex items-center gap-1">
-                <a href="{{ route('cart') }}" class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-50" aria-label="Keranjang">
-                    <x-icon name="cart" class="h-6 w-6" />
-                    @if ($cartCount)
-                        <span class="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white">{{ $cartCount }}</span>
-                    @endif
+        <nav class="hidden items-center gap-1 md:flex">
+            @foreach ($nav as [$route, $label, $icon, $pattern])
+                <a href="{{ route($route) }}"
+                   class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs($pattern) ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <x-icon :name="$icon" class="h-4 w-4" /> {{ $label }}
                 </a>
+            @endforeach
+        </nav>
+
+        <div class="flex items-center gap-1.5">
+            <a href="{{ route('cart') }}" class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-50" aria-label="Keranjang">
+                <x-icon name="cart" class="h-6 w-6" />
+                @if ($cartCount)
+                    <span class="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white">{{ $cartCount }}</span>
+                @endif
+            </a>
+            @auth
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button class="rounded-lg p-2 text-slate-600 hover:bg-slate-50" aria-label="Keluar" title="Keluar {{ $user->name }}">
                         <x-icon name="logout" class="h-6 w-6" />
                     </button>
                 </form>
-            </div>
-        @else
-            <div class="flex items-center gap-2">
-                <a href="{{ route('cart') }}" class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-50" aria-label="Keranjang">
-                    <x-icon name="cart" class="h-6 w-6" />
-                    @if ($cartCount)
-                        <span class="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white">{{ $cartCount }}</span>
-                    @endif
-                </a>
+            @else
                 <a href="{{ route('login') }}" class="btn-outline btn-sm">Masuk</a>
-                <a href="{{ route('register') }}" class="btn-primary btn-sm">Daftar</a>
-            </div>
-        @endauth
+            @endauth
+        </div>
     </div>
 </header>
 
@@ -89,18 +80,16 @@
     @yield('content')
 </main>
 
-@auth
-    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white md:hidden">
-        <div class="mx-auto grid max-w-md" style="grid-template-columns: repeat({{ count($nav) }}, minmax(0, 1fr))">
-            @foreach ($nav as [$route, $label, $icon, $pattern])
-                <a href="{{ route($route) }}"
-                   class="flex flex-col items-center gap-0.5 py-2 {{ count($nav) > 5 ? 'text-[10px]' : 'text-[11px]' }} font-medium {{ request()->routeIs($pattern) ? 'text-brand-600' : 'text-slate-500' }}">
-                    <x-icon :name="$icon" class="{{ count($nav) > 5 ? 'h-5 w-5' : 'h-6 w-6' }}" /> {{ $label }}
-                </a>
-            @endforeach
-        </div>
-    </nav>
-@endauth
+<nav class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white md:hidden">
+    <div class="mx-auto grid max-w-md" style="grid-template-columns: repeat({{ count($nav) }}, minmax(0, 1fr))">
+        @foreach ($nav as [$route, $label, $icon, $pattern])
+            <a href="{{ route($route) }}"
+               class="flex flex-col items-center gap-0.5 py-2 {{ count($nav) > 5 ? 'text-[10px]' : 'text-[11px]' }} font-medium {{ request()->routeIs($pattern) ? 'text-brand-600' : 'text-slate-500' }}">
+                <x-icon :name="$icon" class="{{ count($nav) > 5 ? 'h-5 w-5' : 'h-6 w-6' }}" /> {{ $label }}
+            </a>
+        @endforeach
+    </div>
+</nav>
 
 <script>
 document.addEventListener('keydown', e => { if (e.target.matches('[data-int]') && ['.', ',', 'e', 'E', '-', '+'].includes(e.key)) e.preventDefault(); });

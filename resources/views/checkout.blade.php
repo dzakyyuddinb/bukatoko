@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Checkout')
 @section('content')
-@php $isAdmin = auth()->user()->isAdmin(); @endphp
+@php $isAdmin = auth()->user()?->isAdmin() ?? false; @endphp
 <h1 class="mb-4 text-xl font-bold text-slate-900">Checkout</h1>
 
 <form method="POST" action="{{ route('checkout.store') }}" class="space-y-4">
@@ -36,6 +36,22 @@
                     <input class="input" name="new_phone" placeholder="No. HP" value="{{ old('new_phone') }}">
                     @error('new_phone')<p class="err">{{ $message }}</p>@enderror
                 </div>
+            </div>
+        </div>
+    @elseif (! auth()->check())
+        <div class="card space-y-3">
+            <h2 class="font-semibold text-slate-900">Data Pemesan</h2>
+            <div>
+                <label class="label" for="customer_name">Nama lengkap</label>
+                <input class="input" id="customer_name" name="customer_name" placeholder="Masukkan nama kamu"
+                       value="{{ old('customer_name', $guestProfile['name'] ?? '') }}" required>
+                @error('customer_name')<p class="err">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="label" for="customer_phone">No. HP / WhatsApp</label>
+                <input class="input" id="customer_phone" type="tel" name="customer_phone" placeholder="mis. 081234567890"
+                       value="{{ old('customer_phone', $guestProfile['phone'] ?? '') }}" required>
+                @error('customer_phone')<p class="err">{{ $message }}</p>@enderror
             </div>
         </div>
     @endif

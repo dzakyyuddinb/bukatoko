@@ -44,7 +44,9 @@ class AppFlowTest extends TestCase
         $this->actingAs($admin)->post('/keranjang', ['service_price_id' => $trip->id, 'qty' => 2]);
         $this->actingAs($admin)->get('/checkout')->assertOk();
         $this->actingAs($admin)->post('/checkout', [
-            'customer_mode' => 'new', 'new_name' => 'Budi', 'new_phone' => '0899',
+            'customer_mode' => 'new',
+            'new_name' => 'Budi',
+            'new_phone' => '0899',
             'addresses' => [$trip->id => ['pickup' => 'A', 'destination' => 'B']],
         ])->assertRedirect();
         $this->assertDatabaseHas('orders', ['created_by' => $admin->id, 'total' => 6000]);
@@ -59,11 +61,34 @@ class AppFlowTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->get('/')->assertOk()->assertSee('Print')->assertSee('Antar Jemput')->assertSee('Air Minum');
         $this->get('/?kategori=antar-jemput')->assertOk()->assertSee('Antar Jemput Mobil')->assertSee('Antar Jemput Motor');
-        $this->assertSame(1, ServicePrice::whereHas('service', fn ($q) => $q->where('name', 'Antar Jemput Motor'))->count());
+        $this->assertSame(1, ServicePrice::whereHas('service', fn($q) => $q->where('name', 'Antar Jemput Motor'))->count());
         $this->get('/keranjang')->assertOk();
-        $this->get('/checkout')->assertRedirect('/login');
         $this->get('/login')->assertOk();
         $this->get('/register')->assertOk();
+
+        // Guest checkout without login (only name & phone required)
+        $print = ServicePrice::where('price', 400)->first();
+        $this->post('/keranjang', ['service_price_id' => $print->id, 'qty' => 10])->assertRedirect();
+        $this->get('/checkout')->assertOk()->assertSee('Data Pemesan');
+        $this->post('/checkout', [])->assertSessionHasErrors(['customer_name', 'customer_phone']);
+
+        $res = $this->post('/checkout', [
+            'customer_name' => 'Tamu Cepat',
+            'customer_phone' => '081299990000',
+            'notes' => 'Print bolak-balik',
+        ]);
+        $order = Order::latest()->first();
+        $this->assertNotNull($order);
+        $res->assertRedirect(route('orders.show', $order));
+        $this->assertSame(4000, $order->total);
+
+        // Same guest session can view order & order list
+        $this->get(route('orders.show', $order))->assertOk()->assertSee($order->order_code)->assertSee('Bayar QRIS');
+        $this->get('/pesanan')->assertOk()->assertSee($order->order_code);
+
+        // Separate fresh session cannot view another guest's order
+        $this->flushSession();
+        $this->get(route('orders.show', $order))->assertNotFound();
 
         // Midtrans Test Notification URL dummy payload returns 200 OK; invalid signature for real order returns 403
         $this->postJson('/midtrans/notification', ['order_id' => 'payment_notif_test_G123_abc'])->assertOk();
@@ -139,7 +164,7 @@ class AppFlowTest extends TestCase
         ]);
 
         // Admin manual status update is removed
-        $this->actingAs($admin)->patch('/admin/pesanan/'.$order->order_code, ['status' => 'done'])->assertStatus(405);
+        $this->actingAs($admin)->patch('/admin/pesanan/' . $order->order_code, ['status' => 'done'])->assertStatus(405);
 
         // Argo history is on Admin Orders page
         $this->actingAs($admin)->get('/admin/pesanan?argo=1')
