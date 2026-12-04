@@ -16,6 +16,9 @@ class MidtransService
         Config::$isProduction = (bool) config('midtrans.is_production');
         Config::$isSanitized = true;
         Config::$is3ds = true;
+        Config::$curlOptions = [CURLOPT_HTTPHEADER => []];
+        Config::$appendNotifUrl = null;
+        Config::$overrideNotifUrl = null;
     }
 
     /** Buat / ambil snap token untuk pesanan. Hanya QRIS. */
@@ -27,12 +30,22 @@ class MidtransService
 
         $order->loadMissing('user', 'items');
 
+        // Arahkan webhook Midtrans khusus transaksi BDR-* ke domain aplikasi ini (aman saat 1 akun dipakai >1 web)
+        $notifUrl = route('midtrans.notification');
+        if (str_starts_with($notifUrl, 'https://') && ! str_contains($notifUrl, 'localhost') && ! str_contains($notifUrl, '127.0.0.1')) {
+            Config::$curlOptions = [CURLOPT_HTTPHEADER => []];
+            Config::$overrideNotifUrl = $notifUrl;
+        }
+
         $params = [
             'transaction_details' => [
                 'order_id' => $order->order_code,
                 'gross_amount' => $order->total,
             ],
             'enabled_payments' => ['other_qris'],
+            'callbacks' => [
+                'finish' => route('orders.show', $order),
+            ],
             'customer_details' => array_filter([
                 'first_name' => $order->user->name,
                 'email' => $order->user->email,
