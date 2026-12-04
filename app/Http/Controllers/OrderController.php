@@ -150,20 +150,6 @@ class OrderController extends Controller
         ]);
     }
 
-    public function checkStatus(Request $request, Order $order, MidtransService $midtrans)
-    {
-        abort_unless($this->canAccessOrder($request, $order, allowAdmin: true), 404);
-
-        try {
-            $midtrans->sync($order);
-            $msg = ['success', 'Status pembayaran diperbarui.'];
-        } catch (\Throwable $e) {
-            $msg = ['error', 'Pembayaran belum tercatat di Midtrans.'];
-        }
-
-        return redirect()->route($request->user()?->isAdmin() ? 'admin.orders.show' : 'orders.show', $order)->with(...$msg);
-    }
-
     private function canAccessOrder(Request $request, Order $order, bool $allowAdmin): bool
     {
         $user = $request->user();

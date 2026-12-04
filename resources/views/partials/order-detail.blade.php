@@ -102,14 +102,8 @@
     @endpush
 @endif
 
-<div class="mt-4 grid gap-3 {{ $order->isPayable() ? 'grid-cols-2' : '' }}">
-    @if ($order->isPayable())
-        <a href="{{ route('orders.pay', $order) }}" class="btn-accent"><x-icon name="qr" class="h-4 w-4" /> Bayar QRIS</a>
-    @endif
-    @if ($order->payment)
-        <form method="POST" action="{{ route('orders.check', $order) }}">
-            @csrf
-            <button class="btn-outline w-full">Cek status pembayaran</button>
-        </form>
-    @endif
-</div>
+@if ($order->isPayable())
+    <div class="mt-4">
+        <a href="{{ route('orders.pay', $order) }}" class="btn-accent w-full py-3"><x-icon name="qr" class="h-4 w-4" /> Bayar QRIS</a>
+    </div>
+@endif

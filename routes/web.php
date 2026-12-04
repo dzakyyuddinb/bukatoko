@@ -24,7 +24,6 @@ Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.stor
 Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
 Route::get('/pesanan/{order:order_code}', [OrderController::class, 'show'])->name('orders.show');
 Route::get('/pesanan/{order:order_code}/bayar', [OrderController::class, 'pay'])->name('orders.pay');
-Route::post('/pesanan/{order:order_code}/cek', [OrderController::class, 'checkStatus'])->name('orders.check');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
