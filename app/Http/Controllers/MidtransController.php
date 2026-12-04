@@ -18,10 +18,22 @@ class MidtransController extends Controller
             return response()->json(['message' => 'ok']);
         }
 
-        $expected = hash('sha512',
-            $orderId.($data['status_code'] ?? '').($data['gross_amount'] ?? '').config('midtrans.server_key'));
+        $keys = array_values(array_filter(array_unique([
+            trim((string) config('midtrans.signature_key')),
+            trim((string) config('midtrans.server_key')),
+        ])));
 
-        if (! hash_equals($expected, (string) ($data['signature_key'] ?? ''))) {
+        $incoming = (string) ($data['signature_key'] ?? '');
+        $valid = false;
+        foreach ($keys as $key) {
+            $expected = hash('sha512', $orderId.($data['status_code'] ?? '').($data['gross_amount'] ?? '').$key);
+            if (hash_equals($expected, $incoming)) {
+                $valid = true;
+                break;
+            }
+        }
+
+        if (! $valid) {
             return response()->json(['message' => 'invalid signature'], 403);
         }
 

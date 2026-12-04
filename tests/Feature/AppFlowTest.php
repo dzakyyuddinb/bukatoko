@@ -93,6 +93,19 @@ class AppFlowTest extends TestCase
         // Midtrans Test Notification URL dummy payload returns 200 OK; invalid signature for real order returns 403
         $this->postJson('/midtrans/notification', ['order_id' => 'payment_notif_test_G123_abc'])->assertOk();
         $this->postJson('/midtrans/notification', ['order_id' => 'BDR-FAKE', 'signature_key' => 'wrong'])->assertForbidden();
+
+        // Midtrans notification signed with separate MIDTRANS_SIGNATURE_KEY returns 200 OK & updates order
+        config(['midtrans.server_key' => 'old-server-key', 'midtrans.signature_key' => 'new-sig-key']);
+        $sig = hash('sha512', $order->order_code.'2004000.00new-sig-key');
+        $this->postJson('/midtrans/notification', [
+            'order_id' => $order->order_code,
+            'status_code' => '200',
+            'gross_amount' => '4000.00',
+            'transaction_status' => 'settlement',
+            'fraud_status' => 'accept',
+            'signature_key' => $sig,
+        ])->assertOk();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'paid', 'payment_status' => 'paid']);
     }
 
     public function test_admin_argo_gps_tracking_and_decimal_pricing(): void
