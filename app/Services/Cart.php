@@ -46,7 +46,7 @@ class Cart
         return count($this->raw());
     }
 
-    /** @return array{lines: array<int, array>, total: int, needs_address: bool} */
+    /** @return array{lines: list<array{price: ServicePrice, qty: float|int, subtotal: int}>, total: int, needs_address: bool} */
     public function summary(): array
     {
         $ids = array_keys($this->raw());

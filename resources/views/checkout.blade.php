@@ -73,15 +73,22 @@
         <div class="card">
             <h2 class="mb-2 font-semibold text-slate-900">Ringkasan</h2>
             <ul class="divide-y divide-slate-100 text-sm">
+                @php
+                    /** @var list<array{price: \App\Models\ServicePrice, qty: float|int, subtotal: int}> $lines */
+                @endphp
                 @foreach ($lines as $l)
-                    @php $pid = $l['price']->id; @endphp
+                    @php
+                        /** @var \App\Models\ServicePrice $price */
+                        $price = $l['price'];
+                        $pid = $price->id;
+                    @endphp
                     <li class="py-3">
                         <div class="flex justify-between gap-3">
-                            <span>{{ $l['price']->service->name }}<br><span class="text-slate-500">{{ $l['price']->label }}
-                                    &middot; {{ (int) $l['qty'] }} {{ $l['price']->unit }}</span></span>
+                            <span>{{ $price->service->name }}<br><span class="text-slate-500">{{ $price->label }}
+                                    &middot; {{ (int) $l['qty'] }} {{ $price->unit }}</span></span>
                             <span class="font-medium">Rp{{ number_format($l['subtotal'], 0, ',', '.') }}</span>
                         </div>
-                        @if ($l['price']->service->requires_address)
+                        @if ($price->service->requires_address)
                             <div class="mt-3 space-y-3 rounded-xl bg-brand-50 p-3">
                                 <div>
                                     <label class="label">Alamat jemput</label>
