@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Bayar QRIS Nominal Bebas')
+@section('title', 'Pembayaran QRIS')
 @section('content')
 <div class="mx-auto max-w-md">
     <div class="mb-4">
-        <h1 class="text-xl font-bold text-slate-900">QRIS Nominal Bebas</h1>
-        <p class="text-sm text-slate-500">Masukkan nominal rupiah untuk langsung membuat QRIS pembayaran.</p>
+        <h1 class="text-xl font-bold text-slate-900">Pembayaran QRIS</h1>
+        <p class="text-sm text-slate-500">Masukkan nominal tagihan untuk membuat kode pembayaran QRIS.</p>
     </div>
 
     <form method="POST" action="{{ route('admin.qris.store') }}" class="space-y-4">

@@ -206,7 +206,7 @@ class AppFlowTest extends TestCase
 
         $this->get('/admin/qris')->assertRedirect('/login');
         $this->actingAs($customer)->get('/admin/qris')->assertForbidden();
-        $this->actingAs($admin)->get('/admin/qris')->assertOk()->assertSee('QRIS Nominal Bebas');
+        $this->actingAs($admin)->get('/admin/qris')->assertOk()->assertSee('Pembayaran QRIS');
 
         // Reject amount < 1
         $this->actingAs($admin)->post('/admin/qris', ['amount' => 0])->assertSessionHasErrors('amount');
@@ -221,6 +221,7 @@ class AppFlowTest extends TestCase
         $this->assertDatabaseHas('order_items', [
             'order_id' => $order->id,
             'service_price_id' => null,
+            'price_label' => 'Tagihan langsung',
             'subtotal' => 1,
         ]);
 

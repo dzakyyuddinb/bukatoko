@@ -50,7 +50,7 @@
             @if ($isAdmin)
                 <a href="{{ route('admin.qris') }}"
                    class="rounded-lg p-2 {{ request()->routeIs('admin.qris*') ? 'bg-accent-50 text-accent-600' : 'text-slate-600 hover:bg-slate-50' }}"
-                   aria-label="QRIS Nominal Bebas" title="QRIS Nominal Bebas">
+                   aria-label="Pembayaran QRIS" title="Pembayaran QRIS">
                     <x-icon name="qr" class="h-6 w-6" />
                 </a>
             @endif

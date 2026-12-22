@@ -181,7 +181,7 @@ class AdminController extends Controller
         return view('admin.order-show', ['order' => $order->load('items', 'user', 'creator', 'payment', 'rideTrack')]);
     }
 
-    // ---------- Bayar Cepat QRIS (Nominal Bebas) ----------
+    // ---------- Pembayaran Langsung QRIS ----------
     public function qris()
     {
         return view('admin.qris');
@@ -251,7 +251,7 @@ class AdminController extends Controller
                 'service_id' => null,
                 'service_price_id' => null,
                 'service_name' => 'Pembayaran QRIS',
-                'price_label' => 'Nominal bebas',
+                'price_label' => 'Tagihan langsung',
                 'unit' => 'trx',
                 'qty' => 1,
                 'unit_price' => $amount,
