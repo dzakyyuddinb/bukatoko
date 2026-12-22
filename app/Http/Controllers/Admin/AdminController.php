@@ -9,6 +9,7 @@ use App\Models\Service;
 use App\Models\ServicePrice;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -178,5 +179,89 @@ class AdminController extends Controller
     public function orderShow(Order $order)
     {
         return view('admin.order-show', ['order' => $order->load('items', 'user', 'creator', 'payment', 'rideTrack')]);
+    }
+
+    // ---------- Bayar Cepat QRIS (Nominal Bebas) ----------
+    public function qris()
+    {
+        return view('admin.qris');
+    }
+
+    public function qrisStore(Request $request)
+    {
+        $data = $request->validate([
+            'amount' => 'required|integer|min:1|max:100000000',
+            'notes' => 'nullable|string|max:500',
+            'customer_name' => 'nullable|string|max:255',
+            'customer_phone' => 'nullable|string|max:20',
+        ]);
+
+        $amount = (int) $data['amount'];
+        $name = trim((string) ($data['customer_name'] ?? ''));
+        $phone = trim((string) ($data['customer_phone'] ?? ''));
+        $notes = trim((string) ($data['notes'] ?? ''));
+
+        $order = DB::transaction(function () use ($request, $amount, $name, $phone, $notes) {
+            if ($phone !== '') {
+                $customer = User::where('role', 'customer')
+                    ->whereNull('email')
+                    ->where('phone', $phone)
+                    ->first();
+
+                if ($customer) {
+                    if ($name !== '') {
+                        $customer->update(['name' => $name]);
+                    }
+                } else {
+                    $customer = User::create([
+                        'name' => $name !== '' ? $name : 'Pelanggan QRIS',
+                        'phone' => $phone,
+                        'password' => Str::random(24),
+                        'role' => 'customer',
+                    ]);
+                }
+            } elseif ($name !== '') {
+                $customer = User::create([
+                    'name' => $name,
+                    'password' => Str::random(24),
+                    'role' => 'customer',
+                ]);
+            } else {
+                $customer = User::where('role', 'customer')
+                    ->whereNull('email')
+                    ->whereNull('phone')
+                    ->where('name', 'Pelanggan QRIS')
+                    ->first()
+                    ?? User::create([
+                        'name' => 'Pelanggan QRIS',
+                        'password' => Str::random(24),
+                        'role' => 'customer',
+                    ]);
+            }
+
+            $order = Order::create([
+                'order_code' => 'BDR-'.now()->format('ymd').'-'.strtoupper(Str::random(5)),
+                'user_id' => $customer->id,
+                'created_by' => $request->user()->id,
+                'total' => $amount,
+                'notes' => $notes !== '' ? $notes : null,
+            ]);
+
+            $order->items()->create([
+                'service_id' => null,
+                'service_price_id' => null,
+                'service_name' => 'Pembayaran QRIS',
+                'price_label' => 'Nominal bebas',
+                'unit' => 'trx',
+                'qty' => 1,
+                'unit_price' => $amount,
+                'subtotal' => $amount,
+                'options' => ['quick_qris' => true],
+            ]);
+
+            return $order;
+        });
+
+        return redirect()->route('orders.pay', $order);
     }
 }

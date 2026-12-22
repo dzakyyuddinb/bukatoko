@@ -61,5 +61,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/argo/mulai', [ArgoController::class, 'start'])->name('argo.start');
         Route::get('/argo/rekam', [ArgoController::class, 'record'])->name('argo.record');
         Route::post('/argo/complete', [ArgoController::class, 'complete'])->name('argo.complete');
+
+        Route::get('/qris', [AdminController::class, 'qris'])->name('qris');
+        Route::post('/qris', [AdminController::class, 'qrisStore'])->name('qris.store');
     });
 });

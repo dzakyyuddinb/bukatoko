@@ -13,7 +13,7 @@ env:
   SESSION_DRIVER: "database"
   CACHE_STORE: "database"
   QUEUE_CONNECTION: "sync"
-  MIDTRANS_IS_PRODUCTION: "false"
+  MIDTRANS_IS_PRODUCTION: "true"
 
 capabilities:
   database:

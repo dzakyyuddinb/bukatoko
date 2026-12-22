@@ -52,7 +52,7 @@ class MidtransService
                 'phone' => $order->user->phone,
             ]),
             'item_details' => $order->items->map(fn ($i) => [
-                'id' => (string) $i->service_price_id,
+                'id' => (string) ($i->service_price_id ?? 'QRIS-'.$i->id),
                 'price' => $i->subtotal,
                 'quantity' => 1,
                 'name' => mb_substr($i->service_name.' - '.$i->price_label.' ('.(float) $i->qty.' '.$i->unit.')', 0, 50),

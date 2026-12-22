@@ -197,5 +197,45 @@ class AppFlowTest extends TestCase
             ->assertSee('Rekaman Rute Argo')
             ->assertSee('4,45 km');
     }
+
+    public function test_admin_quick_qris_custom_amount(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $customer = User::factory()->create(['role' => 'customer', 'phone' => '0812']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->get('/admin/qris')->assertRedirect('/login');
+        $this->actingAs($customer)->get('/admin/qris')->assertForbidden();
+        $this->actingAs($admin)->get('/admin/qris')->assertOk()->assertSee('QRIS Nominal Bebas');
+
+        // Reject amount < 1
+        $this->actingAs($admin)->post('/admin/qris', ['amount' => 0])->assertSessionHasErrors('amount');
+
+        // Accept minimal Rp1 without name, phone, or notes
+        $res = $this->actingAs($admin)->post('/admin/qris', ['amount' => 1]);
+        $order = Order::latest()->first();
+        $this->assertNotNull($order);
+        $res->assertRedirect(route('orders.pay', $order));
+        $this->assertSame(1, $order->total);
+        $this->assertSame('Pelanggan QRIS', $order->user->name);
+        $this->assertDatabaseHas('order_items', [
+            'order_id' => $order->id,
+            'service_price_id' => null,
+            'subtotal' => 1,
+        ]);
+
+        // Accept custom amount with optional notes, name, and phone
+        $res2 = $this->actingAs($admin)->post('/admin/qris', [
+            'amount' => 17500,
+            'notes' => 'Fotokopi + jilid',
+            'customer_name' => 'Rina',
+            'customer_phone' => '081355556666',
+        ]);
+        $order2 = Order::latest('id')->first();
+        $res2->assertRedirect(route('orders.pay', $order2));
+        $this->assertSame(17500, $order2->total);
+        $this->assertSame('Rina', $order2->user->name);
+        $this->assertSame('Fotokopi + jilid', $order2->notes);
+    }
 }
 

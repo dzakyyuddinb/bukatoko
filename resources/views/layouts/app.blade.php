@@ -47,6 +47,13 @@
         </nav>
 
         <div class="flex items-center gap-1.5">
+            @if ($isAdmin)
+                <a href="{{ route('admin.qris') }}"
+                   class="rounded-lg p-2 {{ request()->routeIs('admin.qris*') ? 'bg-accent-50 text-accent-600' : 'text-slate-600 hover:bg-slate-50' }}"
+                   aria-label="QRIS Nominal Bebas" title="QRIS Nominal Bebas">
+                    <x-icon name="qr" class="h-6 w-6" />
+                </a>
+            @endif
             <a href="{{ route('cart') }}" class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-50" aria-label="Keranjang">
                 <x-icon name="cart" class="h-6 w-6" />
                 @if ($cartCount)
